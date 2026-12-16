@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA Platform — Kelajak Raqamli Platformasi</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              accent: '#06b6d4',
+              pink: '#ec4899'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================
+       CSS O'ZGARUVCHILAR & TEMA SOZLAMALARI
+       ============================================ */
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-glass: rgba(255, 255, 255, 0.72);
+      --border-glass: rgba(15, 23, 42, 0.08);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --card-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      --bg-primary: #030712;
+      --bg-secondary: #0b1120;
+      --bg-glass: rgba(15, 23, 42, 0.65);
+      --border-glass: rgba(255, 255, 255, 0.09);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Glassmorphism yuzalar */
+    .glass {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* 3. Animated Mesh Gradient Background */
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .mesh-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(100px);
+      opacity: 0.45;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 45vw; height: 45vw;
+      background: radial-gradient(circle, #6366f1, transparent 70%);
+      top: -15%; left: -10%;
+    }
+    .orb-2 {
+      width: 40vw; height: 40vw;
+      background: radial-gradient(circle, #06b6d4, transparent 70%);
+      bottom: -15%; right: -10%;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 35vw; height: 35vw;
+      background: radial-gradient(circle, #ec4899, transparent 70%);
+      top: 40%; left: 35%;
+      opacity: 0.25;
+      animation-delay: -12s;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -30px) scale(1.1); }
+      100% { transform: translate(-30px, 40px) scale(0.95); }
+    }
+
+    /* Particle Canvas */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* 4. Custom Cursor (faqat sichqonchali qurilmalarda) */
+    @media (hover: hover) and (pointer: fine) {
+      body { cursor: none; }
+      a, button, input, select, textarea, .interactive-card, .tilt-target { cursor: none !important; }
+      .cursor-dot {
+        position: fixed;
+        width: 8px; height: 8px;
+        background: #6366f1;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition: width 0.2s, height 0.2s, background 0.2s;
+      }
+      .cursor-ring {
+        position: fixed;
+        width: 36px; height: 36px;
+        border: 1.5px solid rgba(99, 102, 241, 0.65);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      }
+      .cursor-ring.active {
+        width: 60px; height: 60px;
+        border-color: #06b6d4;
+        background: rgba(6, 182, 212, 0.12);
+      }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .cursor-dot, .cursor-ring { display: none !important; }
+    }
+
+    /* 1. Preloader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-primary);
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    #preloader.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .logo-pulse {
+      animation: logoPulse 2s ease-in-out infinite;
+    }
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.5)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 28px rgba(6, 182, 212, 0.8)); }
+    }
+
+    /* 2. 3D Perspective Hero Card */
+    .perspective-wrap {
+      perspective: 1200px;
+    }
+    .hero-3d-card {
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+    }
+    .hero-3d-layer {
+      transform: translateZ(40px);
+    }
+
+    /* 13. Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px) scale(0.98);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 17. Interactive Card Glow Border */
+    .interactive-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+    .interactive-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 1rem;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.5), rgba(6,182,212,0.5), rgba(236,72,153,0.4));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .interactive-card:hover::before {
+      opacity: 1;
+    }
+
+    /* 14. FAQ Accordion */
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .faq-item.open .faq-content {
+      max-height: 300px;
+      opacity: 1;
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.65); }
+
+    /* Gradient Text */
+    .text-gradient {
+      background: linear-gradient(135deg, #6366f1 0%, #06b6d4 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- 1. PREMIUM INTRO VA LOADING ANIMATSIYA -->
+  <div id="preloader">
+    <div class="logo-pulse mb-6 w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-pink-500 flex items-center justify-center shadow-2xl">
+      <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <h2 class="text-2xl font-extrabold tracking-tight mb-2">AURA <span class="text-gradient">Platform</span></h2>
+    <p class="text-sm text-slate-400 mb-6">Kelajak raqamli ekotizimi yuklanmoqda...</p>
+    <div class="w-64 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div id="loaderBar" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-pink-500 transition-all duration-150"></div>
+    </div>
+    <span id="loaderPercent" class="mt-3 text-xs font-mono font-semibold text-indigo-400">0%</span>
+  </div>
+
+  <!-- 3. ANIMATED GRADIENT VA PARTICLE BACKGROUND -->
+  <div class="mesh-bg">
+    <div class="mesh-orb orb-1"></div>
+    <div class="mesh-orb orb-2"></div>
+    <div class="mesh-orb orb-3"></div>
+  </div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- 4. CUSTOM CURSOR -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- 16. TOAST NOTIFICATIONS CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[9990] flex flex-col gap-3 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- HEADER / NAVBAR -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 pt-4">
+    <nav class="glass max-w-7xl mx-auto rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <a href="#hero" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-pink-500 flex items-center justify-center shadow-lg group-hover:rotate-6 transition-transform">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span class="font-extrabold text-lg tracking-tight hidden sm:inline">AURA <span class="text-gradient">Platform</span></span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#features" class="hover:text-indigo-500 transition-colors">Imkoniyatlar</a>
+        <a href="#stats" class="hover:text-indigo-500 transition-colors">Ko'rsatkichlar</a>
+        <a href="#faq" class="hover:text-indigo-500 transition-colors">FAQ</a>
+        <a href="#contact" class="hover:text-indigo-500 transition-colors">Aloqa</a>
+        <button onclick="openWorkspace('user')" class="hover:text-cyan-400 transition-colors">Kabinet</button>
+        <button onclick="openWorkspace('admin')" class="hover:text-pink-400 transition-colors">Admin</button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 19. Keyboard Shortcut Search Trigger -->
+        <button onclick="openCommandModal()" title="Qidiruv (Ctrl+K)" class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 hover:bg-slate-300/70 dark:hover:bg-slate-700/70 text-xs font-medium transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/></svg>
+          <span class="hidden md:inline">Qidirish</span>
+          <kbd class="hidden md:inline px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-900 text-[10px] font-mono">⌘K</kbd>
+        </button>
+
+        <!-- 8. Notification Center Button -->
+        <button onclick="toggleNotifications()" class="relative p-2.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 hover:bg-indigo-500/20 transition" aria-label="Bildirishnomalar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span id="notifBadge" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-pink-500 ring-2 ring-white dark:ring-slate-900"></span>
+        </button>
+
+        <!-- 11. Dark / Light Mode Toggle -->
+        <button onclick="toggleTheme()" title="Mavzu (Alt+T)" class="p-2.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 hover:bg-indigo-500/20 transition" aria-label="Mavzuni o'zgartirish">
+          <svg id="themeIconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="themeIconMoon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <!-- 5. Auth Button -->
+        <button id="authNavBtn" onclick="openAuthModal('login')" class="hidden sm:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition transform active:scale-95">
+          Kirish
+        </button>
+
+        <!-- 12. Responsive Mobile Menu Toggle -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/70" aria-label="Menyu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 12. MOBILE SLIDE-IN MENU -->
+  <div id="mobileMenuBackdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden"></div>
+  <aside id="mobileMenu" class="fixed top-0 right-0 h-full w-72 max-w-[85vw] glass z-50 p-6 flex flex-col justify-between transform translate-x-full transition-transform duration-300">
+    <div>
+      <div class="flex items-center justify-between mb-8">
+        <span class="font-extrabold text-lg">AURA <span class="text-gradient">Menu</span></span>
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-lg hover:bg-slate-500/20">✕</button>
+      </div>
+      <div class="flex flex-col gap-3 font-medium">
+        <a href="#features" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-indigo-500/15 transition">Imkoniyatlar</a>
+        <a href="#stats" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-indigo-500/15 transition">Ko'rsatkichlar</a>
+        <a href="#faq" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-indigo-500/15 transition">Savol-javoblar</a>
+        <a href="#contact" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-indigo-500/15 transition">Aloqa</a>
+        <button onclick="toggleMobileMenu(); openWorkspace('user')" class="text-left p-3 rounded-xl hover:bg-cyan-500/15 transition">Foydalanuvchi kabineti</button>
+        <button onclick="toggleMobileMenu(); openWorkspace('admin')" class="text-left p-3 rounded-xl hover:bg-pink-500/15 transition">Admin Panel</button>
+      </div>
+    </div>
+    <div class="flex flex-col gap-3">
+      <button onclick="toggleMobileMenu(); openAuthModal('login')" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-semibold">Kirish / Ro'yxatdan o'tish</button>
+      <button onclick="toggleMobileMenu(); openShortcutsModal()" class="w-full py-2.5 rounded-xl border border-slate-500/30 text-xs font-medium">Klaviatura yorliqlari (?)</button>
+    </div>
+  </aside>
+
+  <!-- 8. NOTIFICATION CENTER DRAWER -->
+  <div id="notifBackdrop" onclick="toggleNotifications()" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden"></div>
+  <aside id="notifDrawer" class="fixed top-0 right-0 h-full w-96 max-w-[92vw] glass z-50 p-6 flex flex-col transform translate-x-full transition-transform duration-300">
+    <div class="flex items-center justify-between mb-5">
+      <div>
+        <h3 class="font-bold text-lg">Bildirishnomalar</h3>
+        <p class="text-xs text-slate-400">Oxirgi tizim xabarlari</p>
+      </div>
+      <button onclick="toggleNotifications()" class="p-2 rounded-lg hover:bg-slate-500/20">✕</button>
+    </div>
+    <div class="flex items-center gap-2 mb-4">
+      <button onclick="markAllNotificationsRead()" class="flex-1 py-2 rounded-xl bg-indigo-500/15 text-indigo-400 text-xs font-semibold hover:bg-indigo-500/25 transition">Barchasini o'qilgan qilish</button>
+      <button onclick="clearNotifications()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-semibold hover:bg-rose-500/25 transition">Tozalash</button>
+    </div>
+    <div id="notifList" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+  </aside>
+
+  <!-- ASOSIY LANDING SAHIFA -->
+  <main id="landingView">
+    <!-- 2. 3D HERO SECTION -->
+    <section id="hero" class="min-h-screen pt-32 pb-20 px-4 sm:px-6 lg:px-8 flex items-center">
+      <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <!-- Chap qism: Matn va CTA -->
+        <div class="reveal visible space-y-7">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-semibold text-indigo-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            AURA 3.0 — Kelajak raqamli platformasi ishga tushdi
+          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.1] tracking-tight">
+            Biznesingizni <span class="text-gradient">yangi avlod</span> ekotizimi bilan boshqaring
+          </h1>
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
+            Sun'iy intellekt tahlillari, real vaqt rejimidagi boshqaruv paneli, yuqori tezlik va mukammal xavfsizlik bitta ultra-zamonaviy platformada jamlangan.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button onclick="openAuthModal('register')" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:opacity-95 text-white font-semibold shadow-xl shadow-indigo-500/25 transition transform hover:-translate-y-0.5 active:scale-95">
+              Bepul boshlash →
+            </button>
+            <button onclick="openWorkspace('user')" class="px-7 py-3.5 rounded-2xl glass font-semibold hover:border-indigo-400/50 transition transform hover:-translate-y-0.5">
+              Demo kabinetni ko'rish
+            </button>
+          </div>
+          <div class="flex items-center gap-6 pt-4 text-xs text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1.5">✅ Kredit karta talab etilmaydi</span>
+            <span class="flex items-center gap-1.5">⚡ 99.99% Uptime</span>
+            <span class="hidden sm:flex items-center gap-1.5">⌨️ Ctrl+K yorliqlari</span>
+          </div>
+        </div>
+
+        <!-- O'ng qism: 3D Tilt Interaktiv Karta -->
+        <div class="perspective-wrap reveal visible">
+          <div id="hero3dCard" class="hero-3d-card glass rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-56 h-56 bg-indigo-500/30 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-20 -left-20 w-56 h-56 bg-cyan-500/25 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="hero-3d-layer space-y-6">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                </div>
+                <span class="text-xs font-mono text-slate-400">aura.analytics.live</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/10">
+                  <p class="text-xs text-slate-400 mb-1">Oylik o'sish</p>
+                  <p class="text-2xl font-extrabold text-emerald-400">+148.4%</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/10">
+                  <p class="text-xs text-slate-400 mb-1">Faol foydalanuvchilar</p>
+                  <p class="text-2xl font-extrabold text-cyan-400">42,890</p>
+                </div>
+              </div>
+
+              <!-- Mini Live SVG Grafik -->
+              <div class="p-4 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-slate-500/10">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-semibold">Real-vaqt trafik oqimi</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">JONLI</span>
+                </div>
+                <div class="flex items-end gap-2 h-24">
+                  <div class="flex-1 rounded-t-md bg-indigo-500/40 h-[40%]"></div>
+                  <div class="flex-1 rounded-t-md bg-indigo-500/60 h-[65%]"></div>
+                  <div class="flex-1 rounded-t-md bg-cyan-500/60 h-[50%]"></div>
+                  <div class="flex-1 rounded-t-md bg-cyan-500/80 h-[85%]"></div>
+                  <div class="flex-1 rounded-t-md bg-indigo-500/70 h-[70%]"></div>
+                  <div class="flex-1 rounded-t-md bg-pink-500/80 h-[95%]"></div>
+                  <div class="flex-1 rounded-t-md bg-cyan-400 h-[78%]"></div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>AI Tizim holati: <strong class="text-emerald-400">Optimal</strong></span>
+                <span>Kechikish: <strong class="text-indigo-400">12ms</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18. ANIMATED STATISTICS -->
+    <section id="stats" class="py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="glass rounded-2xl p-6 text-center reveal">
+          <div class="text-3xl sm:text-4xl font-black text-gradient stat-counter" data-target="125000">0</div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">Faol foydalanuvchilar</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center reveal">
+          <div class="text-3xl sm:text-4xl font-black text-gradient stat-counter" data-target="99">0</div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">Xizmat barqarorligi (%)</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center reveal">
+          <div class="text-3xl sm:text-4xl font-black text-gradient stat-counter" data-target="450">0</div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">Korporativ mijozlar</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center reveal">
+          <div class="text-3xl sm:text-4xl font-black text-gradient stat-counter" data-target="24">0</div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">Soatlik texnik yordam</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. SEARCH & FILTER + 17. INTERACTIVE CARDS -->
+    <section id="features" class="py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+          <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Modullar va xizmatlar</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold mt-2 mb-4">Barcha vositalar bir joyda</h2>
+          <p class="text-slate-600 dark:text-slate-400">Kerakli modulni qidiring yoki kategoriya bo'yicha saralang.</p>
+        </div>
+
+        <!-- Qidiruv va Filter paneli -->
+        <div class="glass rounded-2xl p-4 mb-10 flex flex-col md:flex-row gap-4 items-center justify-between reveal">
+          <div class="relative w-full md:w-80">
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/></svg>
+            <input id="cardSearchInput" oninput="filterCards()" type="text" placeholder="Modul qidirish..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2" id="categoryPills">
+            <button data-cat="all" onclick="selectCategory('all', this)" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">Barchasi</button>
+            <button data-cat="ai" onclick="selectCategory('ai', this)" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/70 dark:bg-slate-800/70 hover:bg-indigo-500/20 transition">Sun'iy Intellekt</button>
+            <button data-cat="analytics" onclick="selectCategory('analytics', this)" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/70 dark:bg-slate-800/70 hover:bg-indigo-500/20 transition">Analitika</button>
+            <button data-cat="security" onclick="selectCategory('security', this)" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/70 dark:bg-slate-800/70 hover:bg-indigo-500/20 transition">Xavfsizlik</button>
+            <button data-cat="cloud" onclick="selectCategory('cloud', this)" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/70 dark:bg-slate-800/70 hover:bg-indigo-500/20 transition">Bulutli tizim</button>
+          </div>
+        </div>
+
+        <!-- Interaktiv kartalar gridi -->
+        <div id="cardsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 14. FAQ ACCORDION -->
+    <section id="faq" class="py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-12 reveal">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Ko'p so'raladigan savollar</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold mt-2">Savol-javoblar</h2>
+        </div>
+        <div class="space-y-4 reveal" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- 15. CONTACT FORM -->
+    <section id="contact" class="py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto grid md:grid-cols-5 gap-8">
+        <div class="md:col-span-2 space-y-6 reveal">
+          <span class="text-xs font-bold uppercase tracking-widest text-pink-400">Aloqa</span>
+          <h2 class="text-3xl font-extrabold">Biz bilan bog'laning</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Loyihangiz bo'yicha savollaringiz bormi? Jamoamiz sizga 24/7 yordam berishga tayyor.
+          </p>
+          <div class="space-y-3 text-sm">
+            <div class="glass rounded-xl p-4 flex items-center gap-3">📍 <span>Toshkent shahri, IT Park, A-blok</span></div>
+            <div class="glass rounded-xl p-4 flex items-center gap-3">📧 <span>salom@aura-platform.uz</span></div>
+            <div class="glass rounded-xl p-4 flex items-center gap-3">📞 <span>+998 (71) 200-00-00</span></div>
+          </div>
+        </div>
+        <form id="contactForm" onsubmit="handleContactSubmit(event)" class="md:col-span-3 glass rounded-3xl p-6 sm:p-8 space-y-5 reveal">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Ismingiz</label>
+              <input required type="text" placeholder="Sardor Alimov" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Elektron pochta</label>
+              <input required type="email" placeholder="sardor@example.uz" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Mavzu</label>
+            <input required type="text" placeholder="Hamkorlik yoki texnik savol" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Xabaringiz</label>
+            <textarea required rows="4" placeholder="Xabaringizni bu yerga yozing..." class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:opacity-95 text-white font-semibold shadow-lg transition active:scale-[0.98]">
+            Xabar yuborish
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 20. PROFESSIONAL FOOTER -->
+    <footer class="border-t border-slate-300/30 dark:border-slate-800/80 pt-16 pb-10 px-4 sm:px-6 lg:px-8 mt-10">
+      <div class="max-w-7xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-bold">A</div>
+            <span class="font-extrabold text-lg">AURA Platform</span>
+          </div>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Kelajak raqamli yechimlarini bugun yarating.</p>
+          <div class="flex items-center gap-3 text-xs">
+            <button onclick="showToast('Telegram kanalimiz ochildi', 'info')" class="px-3 py-1.5 rounded-lg glass hover:text-cyan-400">Telegram</button>
+            <button onclick="showToast('Instagram sahifamiz ochildi', 'info')" class="px-3 py-1.5 rounded-lg glass hover:text-pink-400">Instagram</button>
+            <button onclick="showToast('GitHub repozitoriy ochildi', 'info')" class="px-3 py-1.5 rounded-lg glass hover:text-indigo-400">GitHub</button>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold mb-4 text-sm">Platforma</h4>
+          <ul class="space-y-2.5 text-sm text-slate-500 dark:text-slate-400">
+            <li><a href="#features" class="hover:text-indigo-400">Imkoniyatlar</a></li>
+            <li><a href="#stats" class="hover:text-indigo-400">Statistika</a></li>
+            <li><button onclick="openWorkspace('user')" class="hover:text-indigo-400">User Dashboard</button></li>
+            <li><button onclick="openWorkspace('admin')" class="hover:text-indigo-400">Admin Panel</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold mb-4 text-sm">Qo'llab-quvvatlash</h4>
+          <ul class="space-y-2.5 text-sm text-slate-500 dark:text-slate-400">
+            <li><a href="#faq" class="hover:text-indigo-400">FAQ</a></li>
+            <li><a href="#contact" class="hover:text-indigo-400">Aloqa markazi</a></li>
+            <li><button onclick="openShortcutsModal()" class="hover:text-indigo-400">Klaviatura yorliqlari</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold mb-4 text-sm">Yangiliklarga obuna bo'ling</h4>
+          <form onsubmit="handleNewsletter(event)" class="flex gap-2">
+            <input required type="email" placeholder="Email manzilingiz" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300/50 dark:border-slate-700/50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">→</button>
+          </form>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto pt-6 border-t border-slate-300/20 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© 2026 AURA Platform. Barcha huquqlar himoyalangan.</p>
+        <p>Toshkent, O'zbekiston • Alt+D (Kabinet) • Alt+T (Tema) • Ctrl+K (Qidiruv)</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 6. USER DASHBOARD / 7. PROFILE & SETTINGS / 9. ADMIN DASHBOARD -->
+  <section id="workspaceView" class="hidden min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-6">
+      <!-- Sidebar -->
+      <aside class="lg:col-span-3 glass rounded-3xl p-5 h-fit space-y-2">
+        <div class="flex items-center gap-3 pb-4 mb-2 border-b border-slate-500/20">
+          <div id="wsAvatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-bold text-lg">A</div>
+          <div class="min-w-0">
+            <h4 id="wsUserName" class="font-bold text-sm truncate">Azizbek Karimov</h4>
+            <p id="wsUserRole" class="text-xs text-emerald-400">Pro Foydalanuvchi</p>
+          </div>
+        </div>
+        <button onclick="switchWsTab('user')" class="ws-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium bg-indigo-500/15 text-indigo-400" data-tab="user">📊 Foydalanuvchi paneli</button>
+        <button onclick="switchWsTab('profile')" class="ws-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-slate-500/10" data-tab="profile">⚙️ Profil va Sozlamalar</button>
+        <button onclick="switchWsTab('admin')" class="ws-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-slate-500/10" data-tab="admin">🛡️ Admin Dashboard</button>
+        <div class="pt-4 mt-4 border-t border-slate-500/20">
+          <button onclick="closeWorkspace()" class="w-full px-4 py-2.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-semibold hover:bg-slate-300/70 dark:hover:bg-slate-700/70 transition">← Asosiy sahifaga qaytish</button>
+        </div>
+      </aside>
+
+      <!-- Workspace Content -->
+      <div class="lg:col-span-9 space-y-6">
+        <!-- 6. USER DASHBOARD TAB -->
+        <div id="tab-user" class="ws-panel space-y-6">
+          <div class="glass rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold">Xush kelibsiz, <span class="text-gradient" id="welcomeName">Azizbek</span>!</h2>
+              <p class="text-sm text-slate-400">Bugungi loyihalaringiz va faolligingiz holati.</p>
+            </div>
+            <button onclick="showToast('Yangi loyiha yaratish oynasi tayyorlandi', 'success')" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">+ Yangi loyiha</button>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="glass rounded-2xl p-5"><p class="text-xs text-slate-400">Faol loyihalar</p><p class="text-3xl font-black mt-1">12</p></div>
+            <div class="glass rounded-2xl p-5"><p class="text-xs text-slate-400">Oylik API so'rovlar</p><p class="text-3xl font-black mt-1 text-cyan-400">84.2K</p></div>
+            <div class="glass rounded-2xl p-5"><p class="text-xs text-slate-400">Balans</p><p class="text-3xl font-black mt-1 text-emerald-400">$2,450</p></div>
+          </div>
+          <div class="glass rounded-3xl p-6">
+            <h3 class="font-bold mb-4">So'nggi faollik</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-500/5"><span>🚀 <strong>AURA API v3</strong> muvaffaqiyatli ulandi</span><span class="text-xs text-slate-400">10 daqiqa oldin</span></div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-500/5"><span>🔐 Ikki bosqichli himoya (2FA) yoqildi</span><span class="text-xs text-slate-400">2 soat oldin</span></div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-500/5"><span>📄 Oylik analitika hisoboti yuklab olindi</span><span class="text-xs text-slate-400">Kecha</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. PROFILE & SETTINGS TAB -->
+        <div id="tab-profile" class="ws-panel hidden space-y-6">
+          <form onsubmit="saveProfile(event)" class="glass rounded-3xl p-6 sm:p-8 space-y-5">
+            <h2 class="text-xl font-extrabold">Profil va Sozlamalar</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">To'liq ism</label>
+                <input id="profName" type="text" value="Azizbek Karimov" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Email</label>
+                <input id="profEmail" type="email" value="azizbek@aura.uz" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Biografiya</label>
+              <textarea id="profBio" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm">Full-stack dasturchi va AI entuziasti.</textarea>
+            </div>
+            <div class="space-y-3 pt-2">
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-500/5 cursor-pointer">
+                <span class="text-sm font-medium">Email bildirishnomalari</span>
+                <input type="checkbox" checked class="w-5 h-5 accent-indigo-500" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-500/5 cursor-pointer">
+                <span class="text-sm font-medium">Ikki bosqichli autentifikatsiya (2FA)</span>
+                <input type="checkbox" checked class="w-5 h-5 accent-cyan-500" />
+              </label>
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 text-white text-sm font-semibold">O'zgarishlarni saqlash</button>
+          </form>
+        </div>
+
+        <!-- 9. ADMIN DASHBOARD TAB -->
+        <div id="tab-admin" class="ws-panel hidden space-y-6">
+          <div class="glass rounded-3xl p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-extrabold">Admin Analitika & Boshqaruv</h2>
+                <p class="text-xs text-slate-400">Server yuki: 28% • Xotira: 42% • Holat: Barqaror</p>
+              </div>
+              <input id="adminSearch" oninput="renderAdminUsers()" type="text" placeholder="Foydalanuvchi qidirish..." class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <!-- Bar Chart -->
+            <div class="mb-8 p-4 rounded-2xl bg-slate-500/5">
+              <p class="text-xs font-semibold mb-3">Haftalik yangi ro'yxatdan o'tishlar</p>
+              <div class="flex items-end gap-3 h-32">
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-lg bg-indigo-500/70 h-14"></div><span class="text-[10px]">Dush</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-lg bg-indigo-500/80 h-20"></div><span class="text-[10px]">Sesh</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-lg bg-cyan-500/80 h-16"></div><span class="text-[10px]">Chor</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-lg bg-cyan-400 h-24"></div><span class="text-[10px]">Pay</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-lg bg-pink-500/80 h-28"></div><span class="text-[10px]">Jum</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-lg bg-indigo-400 h-18"></div><span class="text-[10px]">Shan</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-lg bg-emerald-400 h-22"></div><span class="text-[10px]">Yak</span></div>
+              </div>
+            </div>
+            <!-- Users Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="text-xs text-slate-400 border-b border-slate-500/20">
+                  <tr>
+                    <th class="pb-3 pr-4">Foydalanuvchi</th>
+                    <th class="pb-3 pr-4">Rol</th>
+                    <th class="pb-3 pr-4">Holat</th>
+                    <th class="pb-3 text-right">Amallar</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersBody" class="divide-y divide-slate-500/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. AUTH MODAL (LOGIN / REGISTER / FORGOT PASSWORD) -->
+  <div id="authModal" class="fixed inset-0 z-[9900] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="glass rounded-3xl w-full max-w-md p-6 sm:p-8 relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-2 rounded-xl hover:bg-slate-500/20">✕</button>
+      <div class="flex gap-2 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 mb-6 text-xs font-semibold">
+        <button onclick="switchAuthTab('login')" id="tabLoginBtn" class="flex-1 py-2 rounded-lg bg-indigo-600 text-white">Kirish</button>
+        <button onclick="switchAuthTab('register')" id="tabRegisterBtn" class="flex-1 py-2 rounded-lg">Ro'yxatdan o'tish</button>
+        <button onclick="switchAuthTab('forgot')" id="tabForgotBtn" class="flex-1 py-2 rounded-lg">Tiklash</button>
+      </div>
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="authNameWrap" class="hidden">
+          <label class="block text-xs font-semibold mb-1">To'liq ism</label>
+          <input id="authName" type="text" placeholder="Ismingiz" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email manzil</label>
+          <input id="authEmail" required type="email" placeholder="siz@aura.uz" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm" />
+        </div>
+        <div id="authPassWrap">
+          <label class="block text-xs font-semibold mb-1">Parol</label>
+          <input id="authPass" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-700/50 text-sm" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-semibold shadow-lg">Kirish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 17. CARD DETAIL MODAL -->
+  <div id="cardModal" class="fixed inset-0 z-[9900] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="glass rounded-3xl w-full max-w-lg p-6 sm:p-8 relative space-y-4">
+      <button onclick="closeCardModal()" class="absolute top-4 right-4 p-2 rounded-xl hover:bg-slate-500/20">✕</button>
+      <div id="cardModalIcon" class="w-12 h-12 rounded-2xl bg-indigo-500/20 flex items-center justify-center text-2xl">✨</div>
+      <h3 id="cardModalTitle" class="text-2xl font-extrabold"></h3>
+      <p id="cardModalDesc" class="text-sm text-slate-500 dark:text-slate-300 leading-relaxed"></p>
+      <div class="pt-3 flex gap-3">
+        <button onclick="closeCardModal(); openWorkspace('user')" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Kabinetda sinash</button>
+        <button onclick="closeCardModal()" class="px-5 py-3 rounded-xl glass text-sm font-semibold">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 19. COMMAND PALETTE / SHORTCUTS MODAL -->
+  <div id="commandModal" class="fixed inset-0 z-[9950] hidden items-start justify-center pt-24 p-4 bg-black/60 backdrop-blur-sm">
+    <div class="glass rounded-3xl w-full max-w-lg overflow-hidden">
+      <div class="p-4 border-b border-slate-500/20 flex items-center gap-3">
+        <span>🔍</span>
+        <input id="cmdInput" oninput="filterCommands()" type="text" placeholder="Buyruq yoki sahifa qidirish... (Escape yopadi)" class="flex-1 bg-transparent text-sm focus:outline-none" />
+      </div>
+      <div id="cmdList" class="p-3 space-y-1 text-sm max-h-72 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // MA'LUMOTLAR BAZASI (Mock Data)
+    // ============================================
+    const modulesData = [
+      { id: 1, cat: 'ai', icon: '🤖', title: 'AURA AI Yordamchi', short: 'Matn, kod va tahlillarni soniyalar ichida avtomatlashtiring.', detail: 'Bizning ilg‘or neyron tarmoq modellarimiz biznes jarayonlaringizni 10 barobar tezlashtiradi va mijozlar bilan muloqotni avtomatlashtiradi.' },
+      { id: 2, cat: 'analytics', icon: '📊', title: 'Real-Vaqt Analitika', short: 'Barcha KPI va konversiyalarni jonli grafiklarda kuzating.', detail: 'Kuchli tahlil tizimi orqali savdo o‘sishi, foydalanuvchilar harakati va daromad prognozlarini real vaqtda ko‘rib boring.' },
+      { id: 3, cat: 'security', icon: '🛡️', title: 'Zero-Trust Xavfsizlik', short: 'Bank darajasidagi shifrlash va 2FA himoya tizimi.', detail: 'AES-256 shifrlash, avtomatik DDoS himoya va har bir kirishni nazorat qiluvchi audit jurnallari.' },
+      { id: 4, cat: 'cloud', icon: '☁️', title: 'Global Bulutli Infratuzilma', short: 'Dunyo bo‘ylab 99.99% barqaror ishlovchi serverlar.', detail: 'Avtomatik masshtablash (auto-scaling) tizimi tufayli loyihangiz har qanday yuklamaga bardosh beradi.' },
+      { id: 5, cat: 'ai', icon: '🧠', title: 'Bashoratli Tahlil', short: 'Kelajakdagi talab va trendlarni oldindan aniqlang.', detail: 'Tarixiy ma’lumotlarga asoslangan ML algoritmlari yordamida eng to‘g‘ri biznes qarorlarini qabul qiling.' },
+      { id: 6, cat: 'analytics', icon: '⚡', title: 'Tezkor API Integratsiya', short: 'REST va GraphQL orqali barcha tizimlarga oson ulaning.', detail: 'Zamonaviy SDK kutubxonalari va batafsil o‘zbek tilidagi hujjatlar bilan ishga tushirish juda oson.' }
+    ];
+
+    const faqData = [
+      { q: 'AURA Platformasidan bepul foydalanish mumkinmi?', a: 'Ha, asosiy tarifimiz mutlaqo bepul va kredit karta talab etilmaydi.' },
+      { q: 'Ma’lumotlarimiz qanchalik xavfsiz?', a: 'Barcha ma’lumotlar AES-256 standarti bo‘yicha shifrlanadi va muntazam zaxira nusxalanadi.' },
+      { q: 'Admin va Foydalanuvchi panellarini qanday almashtirish mumkin?', a: 'Yuqori menyudagi "Kabinet" yoki "Admin" tugmasini bosing, yoki klaviaturadan Alt+D yorlig‘idan foydalaning.' },
+      { q: 'Texnik yordam xizmati qachon ishlaydi?', a: 'Bizning muhandislar jamoamiz 24/7 rejimida Telegram va email orqali yordam beradi.' }
+    ];
+
+    let notifications = [
+      { id: 1, title: 'Tizim yangilandi', text: 'AURA 3.0 muvaffaqiyatli ishga tushirildi.', read: false, time: '5 daq oldin' },
+      { id: 2, title: 'Yangi xavfsizlik hisoboti', text: 'Barcha tizimlar xavfsiz holatda.', read: false, time: '1 soat oldin' },
+      { id: 3, title: 'Xush kelibsiz!', text: 'AURA platformasiga muvaffaqiyatli kirdingiz.', read: true, time: 'Kecha' }
+    ];
+
+    let adminUsers = [
+      { id: 1, name: 'Azizbek Karimov', email: 'azizbek@aura.uz', role: 'Admin', status: 'Faol' },
+      { id: 2, name: 'Malika Toshmatova', email: 'malika@aura.uz', role: 'Pro User', status: 'Faol' },
+      { id: 3, name: 'Jasur Rustamov', email: 'jasur@aura.uz', role: 'User', status: 'Bloklangan' },
+      { id: 4, name: 'Dilnoza Alieva', email: 'dilnoza@aura.uz', role: 'Editor', status: 'Faol' }
+    ];
+
+    const commands = [
+      { name: 'Foydalanuvchi kabinetiga o‘tish', hint: 'Alt+D', action: () => openWorkspace('user') },
+      { name: 'Admin Dashboardni ochish', hint: '', action: () => openWorkspace('admin') },
+      { name: 'Mavzuni almashtirish (Dark/Light)', hint: 'Alt+T', action: () => toggleTheme() },
+      { name: 'Bildirishnomalarni ko‘rish', hint: '', action: () => toggleNotifications() },
+      { name: 'Kirish oynasini ochish', hint: '', action: () => openAuthModal('login') }
+    ];
+
+    let activeCategory = 'all';
+    let currentAuthTab = 'login';
+
+    // ============================================
+    // 1. PRELOADER
+    // ============================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderCards();
+      renderFAQ();
+      renderNotifications();
+      renderAdminUsers();
+      initParticles();
+      initCursor();
+      initHero3D();
+      initScrollReveal();
+      initCounters();
+
+      let pct = 0;
+      const bar = document.getElementById('loaderBar');
+      const txt = document.getElementById('loaderPercent');
+      const timer = setInterval(() => {
+        pct += Math.floor(Math.random() * 14) + 6;
+        if (pct >= 100) {
+          pct = 100;
+          clearInterval(timer);
+          setTimeout(() => {
+            document.getElementById('preloader').classList.add('hidden-loader');
+          }, 250);
+        }
+        bar.style.width = pct + '%';
+        txt.textContent = pct + '%';
+      }, 65);
+    });
+
+    // ============================================
+    // 3. PARTICLE CANVAS
+    // ============================================
+    function initParticles() {
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const count = Math.min(55, Math.floor(window.innerWidth / 25));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          r: Math.random() * 2 + 1
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        const isDark = document.documentElement.classList.contains('dark');
+        const dotColor = isDark ? 'rgba(129, 140, 248, 0.45)' : 'rgba(79, 70, 229, 0.25)';
+        const lineColor = isDark ? 'rgba(6, 182, 212, 0.12)' : 'rgba(99, 102, 241, 0.08)';
+
+        particles.forEach((p, i) => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = dotColor;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = lineColor;
+              ctx.stroke();
+            }
+          }
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // ============================================
+    // 4. CUSTOM CURSOR
+    // ============================================
+    function initCursor() {
+      const dot = document.getElementById('cursorDot');
+      const ring = document.getElementById('cursorRing');
+      if (!dot || !ring) return;
+      let rx = 0, ry = 0, mx = 0, my = 0;
+      window.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left = mx + 'px';
+        dot.style.top = my + 'px';
+      });
+      function loop() {
+        rx += (mx - rx) * 0.15;
+        ry += (my - ry) * 0.15;
+        ring.style.left = rx + 'px';
+        ring.style.top = ry + 'px';
+        requestAnimationFrame(loop);
+      }
+      loop();
+      document.addEventListener('mouseover', e => {
+        if (e.target.closest('a, button, input, textarea, .interactive-card')) {
+          ring.classList.add('active');
+        }
+      });
+      document.addEventListener('mouseout', e => {
+        if (e.target.closest('a, button, input, textarea, .interactive-card')) {
+          ring.classList.remove('active');
+        }
+      });
+    }
+
+    // ============================================
+    // 2. 3D HERO TILT
+    // ============================================
+    function initHero3D() {
+      const card = document.getElementById('hero3dCard');
+      if (!card) return;
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+      });
+    }
+
+    // ============================================
+    // 11. DARK / LIGHT MODE
+    // ============================================
+    function initTheme() {
+      const saved = localStorage.getItem('aura_theme');
+      if (saved === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+    }
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('aura_theme', isDark ? 'dark' : 'light');
+      showToast(isDark ? 'Tungi rejim yoqildi' : 'Kunduzgi rejim yoqildi', 'info');
+    }
+
+    // ============================================
+    // 12. MOBILE MENU
+    // ============================================
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const bd = document.getElementById('mobileMenuBackdrop');
+      const isOpen = !menu.classList.contains('translate-x-full');
+      menu.classList.toggle('translate-x-full', isOpen);
+      bd.classList.toggle('hidden', isOpen);
+    }
+
+    // ============================================
+    // 10 & 17. CARDS, SEARCH, FILTER & MODAL
+    // ============================================
+    function renderCards() {
+      const q = (document.getElementById('cardSearchInput').value || '').toLowerCase();
+      const grid = document.getElementById('cardsGrid');
+      const filtered = modulesData.filter(m => {
+        const matchCat = activeCategory === 'all' || m.cat === activeCategory;
+        const matchQ = m.title.toLowerCase().includes(q) || m.short.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      grid.innerHTML = filtered.length ? filtered.map(m => `
+        <div onclick="openCardModal(${m.id})" class="interactive-card glass rounded-2xl p-6 cursor-pointer hover:-translate-y-1 transition-all">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 flex items-center justify-center text-2xl mb-4">${m.icon}</div>
+          <h3 class="font-bold text-lg mb-2">${m.title}</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">${m.short}</p>
+          <span class="text-xs font-semibold text-indigo-400">Batafsil →</span>
+        </div>
+      `).join('') : '<p class="col-span-full text-center text-slate-400 py-8">Hech narsa topilmadi.</p>';
+    }
+    function filterCards() { renderCards(); }
+    function selectCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(p => {
+        p.className = 'cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/70 dark:bg-slate-800/70 hover:bg-indigo-500/20 transition';
+      });
+      btn.className = 'cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition';
+      renderCards();
+    }
+    function openCardModal(id) {
+      const m = modulesData.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('cardModalIcon').textContent = m.icon;
+      document.getElementById('cardModalTitle').textContent = m.title;
+      document.getElementById('cardModalDesc').textContent = m.detail;
+      const modal = document.getElementById('cardModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    function closeCardModal() {
+      const modal = document.getElementById('cardModal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    // ============================================
+    // 14. FAQ ACCORDION
+    // ============================================
+    function renderFAQ() {
+      document.getElementById('faqList').innerHTML = faqData.map((f, i) => `
+        <div class="faq-item glass rounded-2xl overflow-hidden">
+          <button onclick="this.parentElement.classList.toggle('open')" class="w-full p-5 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base">
+            <span>${f.q}</span>
+            <span class="faq-icon text-xl text-indigo-400 transition-transform duration-300">+</span>
+          </button>
+          <div class="faq-content px-5 pb-5 text-sm text-slate-500 dark:text-slate-400">${f.a}</div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // 8. NOTIFICATION CENTER
+    // ============================================
+    function toggleNotifications() {
+      const d = document.getElementById('notifDrawer');
+      const b = document.getElementById('notifBackdrop');
+      const isOpen = !d.classList.contains('translate-x-full');
+      d.classList.toggle('translate-x-full', isOpen);
+      b.classList.toggle('hidden', isOpen);
+    }
+    function renderNotifications() {
+      const list = document.getElementById('notifList');
+      const unread = notifications.filter(n => !n.read).length;
+      document.getElementById('notifBadge').classList.toggle('hidden', unread === 0);
+      list.innerHTML = notifications.length ? notifications.map(n => `
+        <div class="p-3.5 rounded-2xl ${n.read ? 'bg-slate-500/5 opacity-70' : 'bg-indigo-500/10 border border-indigo-500/20'}">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <strong class="font-semibold">${n.title}</strong>
+            <span class="text-slate-400">${n.time}</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${n.text}</p>
+        </div>
+      `).join('') : '<p class="text-center text-xs text-slate-400 py-8">Bildirishnomalar yo‘q</p>';
+    }
+    function markAllNotificationsRead() {
+      notifications.forEach(n => n.read = true);
+      renderNotifications();
+      showToast('Barcha xabarlar o‘qilgan deb belgilandi', 'success');
+    }
+    function clearNotifications() {
+      notifications = [];
+      renderNotifications();
+      showToast('Bildirishnomalar tozalandi', 'info');
+    }
+
+    // ============================================
+    // 5. AUTH MODAL
+    // ============================================
+    function openAuthModal(tab = 'login') {
+      switchAuthTab(tab);
+      const m = document.getElementById('authModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAuthModal() {
+      const m = document.getElementById('authModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function switchAuthTab(tab) {
+      currentAuthTab = tab;
+      ['login', 'register', 'forgot'].forEach(t => {
+        const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn');
+        btn.className = t === tab ? 'flex-1 py-2 rounded-lg bg-indigo-600 text-white' : 'flex-1 py-2 rounded-lg';
+      });
+      document.getElementById('authNameWrap').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('authPassWrap').classList.toggle('hidden', tab === 'forgot');
+      document.getElementById('authSubmitBtn').textContent = tab === 'login' ? 'Kirish' : tab === 'register' ? 'Ro‘yxatdan o‘tish' : 'Tiklash havolasini yuborish';
+    }
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      closeAuthModal();
+      if (currentAuthTab === 'forgot') {
+        showToast('Parolni tiklash havolasi emailingizga yuborildi', 'info');
+      } else {
+        const name = document.getElementById('authName').value.trim() || 'Azizbek Karimov';
+        document.getElementById('wsUserName').textContent = name;
+        document.getElementById('welcomeName').textContent = name.split(' ')[0];
+        document.getElementById('wsAvatar').textContent = name.charAt(0).toUpperCase();
+        showToast(currentAuthTab === 'login' ? 'Tizimga muvaffaqiyatli kirdingiz!' : 'Hisob muvaffaqiyatli yaratildi!', 'success');
+        openWorkspace('user');
+      }
+    }
+
+    // ============================================
+    // 6, 7 & 9. WORKSPACE (USER / PROFILE / ADMIN)
+    // ============================================
+    function openWorkspace(tab = 'user') {
+      document.getElementById('landingView').classList.add('hidden');
+      document.getElementById('workspaceView').classList.remove('hidden');
+      switchWsTab(tab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function closeWorkspace() {
+      document.getElementById('workspaceView').classList.add('hidden');
+      document.getElementById('landingView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function switchWsTab(tab) {
+      document.querySelectorAll('.ws-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.ws-tab-btn').forEach(b => {
+        b.className = b.dataset.tab === tab
+          ? 'ws-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium bg-indigo-500/15 text-indigo-400'
+          : 'ws-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-slate-500/10';
+      });
+    }
+    function saveProfile(e) {
+      e.preventDefault();
+      const name = document.getElementById('profName').value.trim();
+      if (name) {
+        document.getElementById('wsUserName').textContent = name;
+        document.getElementById('welcomeName').textContent = name.split(' ')[0];
+      }
+      showToast('Profil sozlamalari saqlandi!', 'success');
+    }
+    function renderAdminUsers() {
+      const q = (document.getElementById('adminSearch')?.value || '').toLowerCase();
+      const tbody = document.getElementById('adminUsersBody');
+      if (!tbody) return;
+      tbody.innerHTML = adminUsers
+        .filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+        .map(u => `
+          <tr>
+            <td class="py-3 pr-4">
+              <div class="font-semibold">${u.name}</div>
+              <div class="text-xs text-slate-400">${u.email}</div>
+            </td>
+            <td class="py-3 pr-4 text-xs">${u.role}</td>
+            <td class="py-3 pr-4">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold ${u.status === 'Faol' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${u.status}</span>
+            </td>
+            <td class="py-3 text-right space-x-1">
+              <button onclick="toggleUserBlock(${u.id})" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs hover:bg-amber-500/25">${u.status === 'Faol' ? 'Bloklash' : 'Ochish'}</button>
+              <button onclick="deleteAdminUser(${u.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs hover:bg-rose-500/25">O‘chirish</button>
+            </td>
+          </tr>
+        `).join('');
+    }
+    function toggleUserBlock(id) {
+      const u = adminUsers.find(x => x.id === id);
+      if (u) {
+        u.status = u.status === 'Faol' ? 'Bloklangan' : 'Faol';
+        renderAdminUsers();
+        showToast(`${u.name} holati o‘zgartirildi`, 'warning');
+      }
+    }
+    function deleteAdminUser(id) {
+      adminUsers = adminUsers.filter(x => x.id !== id);
+      renderAdminUsers();
+      showToast('Foydalanuvchi o‘chirildi', 'error');
+    }
+
+    // ============================================
+    // 15. CONTACT & NEWSLETTER
+    // ============================================
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Xabaringiz muvaffaqiyatli yuborildi! Tez orada javob beramiz.', 'success');
+    }
+    function handleNewsletter(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Yangiliklarimizga muvaffaqiyatli obuna bo‘ldingiz!', 'success');
+    }
+
+    // ============================================
+    // 16. TOAST NOTIFICATIONS
+    // ============================================
+    function showToast(msg, type = 'info') {
+      const colors = {
+        success: 'border-emerald-500/40 text-emerald-400',
+        error: 'border-rose-500/40 text-rose-400',
+        warning: 'border-amber-500/40 text-amber-400',
+        info: 'border-indigo-500/40 text-indigo-400'
+      };
+      const el = document.createElement('div');
+      el.className = `glass pointer-events-auto rounded-2xl px-4 py-3 text-sm font-medium border ${colors[type]} flex items-center justify-between gap-3 transition-all duration-300`;
+      el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">✕</button>`;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+    }
+
+    // ============================================
+    // 13. SCROLL REVEAL & 18. COUNTERS
+    // ============================================
+    function initScrollReveal() {
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) en.target.classList.add('visible');
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    }
+
+    function initCounters() {
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          const el = en.target;
+          const target = +el.dataset.target;
+          let cur = 0;
+          const step = Math.max(1, Math.ceil(target / 45));
+          const t = setInterval(() => {
+            cur += step;
+            if (cur >= target) { cur = target; clearInterval(t); }
+            el.textContent = cur.toLocaleString('uz-UZ') + (target === 99 ? '%' : '+');
+          }, 30);
+          obs.unobserve(el);
+        });
+      }, { threshold: 0.5 });
+      document.querySelectorAll('.stat-counter').forEach(el => obs.observe(el));
+    }
+
+    // ============================================
+    // 19. KEYBOARD SHORTCUTS & COMMAND PALETTE
+    // ============================================
+    function openCommandModal() {
+      const m = document.getElementById('commandModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('cmdInput').value = '';
+      filterCommands();
+      setTimeout(() => document.getElementById('cmdInput').focus(), 50);
+    }
+    function openShortcutsModal() { openCommandModal(); }
+    function closeCommandModal() {
+      const m = document.getElementById('commandModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function filterCommands() {
+      const q = (document.getElementById('cmdInput').value || '').toLowerCase();
+      document.getElementById('cmdList').innerHTML = commands
+        .filter(c => c.name.toLowerCase().includes(q))
+        .map((c, idx) => `
+          <button onclick="commands[${commands.indexOf(c)}].action(); closeCommandModal();" class="w-full px-4 py-2.5 rounded-xl hover:bg-indigo-500/15 flex items-center justify-between text-left transition">
+            <span>${c.name}</span>
+            ${c.hint ? `<kbd class="text-[10px] px-2 py-0.5 rounded bg-slate-500/20 font-mono">${c.hint}</kbd>` : ''}
+          </button>
+        `).join('');
+    }
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCommandModal();
+      } else if (e.altKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        toggleTheme();
+      } else if (e.altKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        openWorkspace('user');
+      } else if (e.key === 'Escape') {
+        closeCommandModal();
+        closeAuthModal();
+        closeCardModal();
+      }
+    });
+  </script>
+</body>
+</html>
